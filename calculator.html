@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Registration + Search System</title>
+
+<style>
+    body {
+        font-family: Arial;
+        background: #f3f3f3;
+        padding: 20px;
+    }
+    .container {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        max-width: 600px;
+        margin: auto;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    }
+    h2 {
+        text-align: center;
+        margin-bottom: 15px;
+    }
+    label {
+        font-weight: bold;
+        margin-top: 10px;
+        display: block;
+    }
+    input {
+        width: 100%;
+        padding: 10px;
+        margin-top: 5px;
+        border-radius: 5px;
+        border: 1px solid #aaa;
+        font-size: 15px;
+    }
+    input[readonly] {
+        background: #eee;
+    }
+    button {
+        width: 100%;
+        padding: 12px;
+        background: #0077ff;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        margin-top: 20px;
+        font-size: 17px;
+        cursor: pointer;
+    }
+    table {
+        width: 100%;
+        margin-top: 25px;
+        border-collapse: collapse;
+        background: white;
+    }
+    table th, table td {
+        border: 1px solid #999;
+        padding: 10px;
+        text-align: center;
+    }
+    th {
+        background: #0077ff;
+        color: white;
+    }
+    #searchBox {
+        width: 300px;
+        padding: 10px;
+        border: 2px solid #0077ff;
+        margin-bottom: 15px;
+        border-radius: 5px;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Student Registration</h2>
+
+    <label>Student Name:</label>
+    <input type="text" id="name">
+
+    <label>Mobile Number:</label>
+    <input type="text" id="mobile">
+
+    <label>Email:</label>
+    <input type="email" id="email">
+
+    <label>Course (Manual Enter):</label>
+    <input type="text" id="course" placeholder="Example: Python Full Stack">
+
+    <label>Trainer Name (Manual Enter):</label>
+    <input type="text" id="trainer" placeholder="Example: Altaf Sir">
+
+    <label>Joining Date:</label>
+    <input type="date" id="joining_date">
+
+    <label>Total Fees:</label>
+    <input type="number" id="total_fees" oninput="calculateRemaining()">
+
+    <label>Registration Fee:</label>
+    <input type="number" id="reg_fee" oninput="calculateRemaining()">
+
+    <label>Remaining Fees:</label>
+    <input type="number" id="remaining_fees" readonly>
+
+    <button onclick="saveStudent()">Register Student</button>
+</div>
+
+<!-- SEARCH INPUT -->
+<div style="text-align:center; margin-top:25px;">
+    <input type="text" id="searchBox" placeholder="Search by Name / Mobile / Course / Trainer" onkeyup="searchData()">
+</div>
+
+<table id="studentTable">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Mobile</th>
+            <th>Course</th>
+            <th>Trainer</th>
+            <th>Date</th>
+            <th>Total</th>
+            <th>Reg Fee</th>
+            <th>Remaining</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<script>
+
+// Auto calculation
+function calculateRemaining() {
+    let total = parseFloat(document.getElementById("total_fees").value) || 0;
+    let reg = parseFloat(document.getElementById("reg_fee").value) || 0;
+    document.getElementById("remaining_fees").value = total - reg;
+}
+
+// Save data
+function saveStudent() {
+    let student = {
+        name: document.getElementById("name").value,
+        mobile: document.getElementById("mobile").value,
+        email: document.getElementById("email").value,
+        course: document.getElementById("course").value,
+        trainer: document.getElementById("trainer").value,
+        date: document.getElementById("joining_date").value,
+        total_fees: document.getElementById("total_fees").value,
+        reg_fee: document.getElementById("reg_fee").value,
+        remaining: document.getElementById("remaining_fees").value
+    };
+
+    if (!student.name || !student.mobile || !student.course) {
+        alert("Please fill required fields!");
+        return;
+    }
+
+    let data = JSON.parse(localStorage.getItem("students")) || [];
+    data.push(student);
+
+    localStorage.setItem("students", JSON.stringify(data));
+
+    loadTable();
+    alert("Student Registered Successfully!");
+}
+
+// Show table data
+function loadTable() {
+    let data = JSON.parse(localStorage.getItem("students")) || [];
+    let tbody = document.querySelector("#studentTable tbody");
+
+    tbody.innerHTML = "";
+
+    data.forEach(s => {
+        let row = `
+            <tr>
+                <td>${s.name}</td>
+                <td>${s.mobile}</td>
+                <td>${s.course}</td>
+                <td>${s.trainer}</td>
+                <td>${s.date}</td>
+                <td>${s.total_fees}</td>
+                <td>${s.reg_fee}</td>
+                <td>${s.remaining}</td>
+            </tr>
+        `;
+        tbody.innerHTML += row;
+    });
+}
+
+// SEARCH FUNCTION
+function searchData() {
+    let search = document.getElementById("searchBox").value.toLowerCase();
+    let data = JSON.parse(localStorage.getItem("students")) || [];
+    let tbody = document.querySelector("#studentTable tbody");
+
+    tbody.innerHTML = "";
+
+    let filtered = data.filter(s =>
+        s.name.toLowerCase().includes(search) ||
+        s.mobile.toLowerCase().includes(search) ||
+        s.course.toLowerCase().includes(search) ||
+        s.trainer.toLowerCase().includes(search)
+    );
+
+    filtered.forEach(s => {
+        let row = `
+            <tr>
+                <td>${s.name}</td>
+                <td>${s.mobile}</td>
+                <td>${s.course}</td>
+                <td>${s.trainer}</td>
+                <td>${s.date}</td>
+                <td>${s.total_fees}</td>
+                <td>${s.reg_fee}</td>
+                <td>${s.remaining}</td>
+            </tr>
+        `;
+        tbody.innerHTML += row;
+    });
+}
+
+loadTable();
+</script>
+
+</body>
+</html>

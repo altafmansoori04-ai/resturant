@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Login</title>
+
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body{
+            background: #151440;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container{
+            width: 900px;
+            background: #fff;
+            border-radius: 20px;
+            display: flex;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .left{
+            flex: 1;
+            background: #f4f1ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .left img{
+            max-width: 450px;
+        }
+
+        .right{
+            flex: 1;
+            padding: 50px;
+        }
+
+        h2{
+            margin-bottom: 30px;
+            color: #333;
+            font-size: 28px;
+        }
+
+        .input-box{
+            margin-bottom: 20px;
+        }
+
+        .input-box input{
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .input-box input:focus{
+            border-color: #6a28ff;
+        }
+
+        .remember{
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        button{
+            width: 100%;
+            padding: 12px;
+            background: #6a28ff;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        button:hover{
+            background: #5a20db;
+        }
+
+        @media (max-width: 768px){
+            .container{
+                flex-direction: column;
+                width: 90%;
+            }
+
+            .left{
+                padding: 20px;
+            }
+
+            .right{
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="left">
+        <img src="image.jpg" alt="login illustration">
+    </div>
+
+    <div class="right">
+        <h2>USER LOGIN</h2>
+
+        <div class="input-box">
+            <input type="text" placeholder="Username">
+        </div>
+
+        <div class="input-box">
+            <input type="password" placeholder="Password">
+        </div>
+
+        <div class="remember">
+            <label><input type="checkbox"> Remember me</label>
+            <a href="#">Forgot Password?</a>
+        </div>
+
+        <button>LOGIN</button>
+    </div>
+
+</div>
+
+</body>
+</html>

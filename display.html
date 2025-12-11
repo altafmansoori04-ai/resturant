@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Offer Letter Generator</title>
+
+<!-- jsPDF + html2canvas -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+    }
+
+    input, button {
+        padding: 8px;
+        margin: 5px 0;
+        width: 250px;
+    }
+
+    #pdfPreview {
+        width: 210mm;
+        min-height: 297mm;
+        padding: 20mm;
+        margin: auto;
+        background: white;
+        border: 1px solid #ccc;
+    }
+
+    h2 { text-align: center; }
+    p { font-size: 15px; line-height: 1.5; }
+</style>
+</head>
+
+<body>
+
+<h2>Offer Letter Generator</h2>
+
+<label>Employee Name</label><br>
+<input id="employeeName" placeholder="Enter employee name"><br>
+
+<label>Position</label><br>
+<input id="position" placeholder="Enter position"><br>
+
+<label>Role</label><br>
+<input id="role" placeholder="Enter role"><br>
+
+<label>Start Date</label><br>
+<input id="date" type="date"><br>
+
+<button onclick="generateOffer()">Generate Offer Letter</button>
+<button onclick="downloadPDF()">Download PDF</button>
+
+<hr>
+
+<!-- Preview Area -->
+<div id="pdfPreview">
+    <h2>Offer Letter</h2>
+    <p>Please fill the details above…</p>
+</div>
+
+<script>
+function generateOffer() {
+    const employeeName = document.getElementById("employeeName").value;
+    const position = document.getElementById("position").value;
+    const role = document.getElementById("role").value;
+    const date = document.getElementById("date").value;
+
+    const formattedDate = new Date(date).toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+
+    document.getElementById("pdfPreview").innerHTML = `
+        <h2 style="text-align:center;">OFFER LETTER</h2>
+
+        <p>
+        LLMNEXTGEN2AI TECHNOLOGIES PRIVATE LIMITED (hereinafter referred to as the 
+        <strong>"Company"</strong>) is pleased to present this offer of employment to 
+        <strong>${employeeName}</strong> (hereinafter referred to as the <strong>"Employee"</strong>)
+        to join us in the position of <strong>${position}</strong> 
+        (<strong>Role: ${role}</strong>) with a start date of 
+        <strong>${formattedDate}</strong>. If the employee accepts this offer, this letter will serve 
+        to confirm the employee understands the terms and conditions of the employment.
+        </p>
+
+        <h3>1. Position & Responsibilities</h3>
+        <p>
+        The Employee will be employed in the position of <strong>${position}</strong> and will report to 
+        the management of the Company. The Employee agrees to faithfully perform the duties assigned 
+        and adhere to all company guidelines.
+        </p>
+
+        <h3>2. Working Hours</h3>
+        <p>
+        The standard working hours shall be 9 hours per day, 6 days a week. Additional hours may be 
+        required depending on workload.
+        </p>
+
+        <h3>3. Salary Structure</h3>
+        <p>
+        The Employee shall receive a monthly salary as discussed during the interview, subject to 
+        statutory deductions.
+        </p>
+
+        <h3>4. Probation Period</h3>
+        <p>
+        The Employee shall undergo a probation period of 6 months from joining. Based on performance, 
+        the Company may confirm, extend, or terminate employment.
+        </p>
+
+        <h3>5. Termination</h3>
+        <p>
+        Either party may terminate employment by giving 30 days' written notice or salary in lieu of 
+        notice.
+        </p>
+
+        <h3>6. Confidentiality</h3>
+        <p>
+        The Employee agrees not to disclose company confidential information during or after 
+        employment.
+        </p>
+
+        <h3>7. Required Documents</h3>
+        <ul>
+            <li>Aadhar Card</li>
+            <li>PAN Card</li>
+            <li>Educational Certificates</li>
+            <li>Passport Size Photograph</li>
+            <li>Relieving Letter (if applicable)</li>
+        </ul>
+
+        <h3>8. Acceptance</h3>
+        <p>
+        By signing this offer letter, the Employee accepts the terms and conditions mentioned above.
+        </p>
+
+        <br><br>
+        <p><strong>Regards,</strong><br>
+        <strong>HR Department</strong><br>
+        <strong>LLMNEXTGEN2AI Technologies Pvt. Ltd.</strong></p>
+    `;
+}
+
+// ================= PDF DOWNLOAD =====================
+function downloadPDF() {
+    const { jsPDF } = window.jspdf;
+    const preview = document.getElementById("pdfPreview");
+
+    html2canvas(preview, { scale: 2 }).then(canvas => {
+        const pdf = new jsPDF("p", "mm", "a4");
+        const imgData = canvas.toDataURL("image/png");
+
+        const pdfWidth = 210;
+        const imgWidth = pdfWidth;
+        const imgHeight = canvas.height * imgWidth / canvas.width;
+
+        let heightLeft = imgHeight;
+        let position = 0;
+
+        pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+        heightLeft -= 297;
+
+        while (heightLeft > 0) {
+            position = heightLeft - imgHeight;
+            pdf.addPage();
+            pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+            heightLeft -= 297;
+        }
+
+        pdf.save("Offer-Letter.pdf");
+    });
+}
+</script>
+
+</body>
+</html>

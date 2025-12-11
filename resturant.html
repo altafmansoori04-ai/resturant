@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resturant</title>
+  <style>
+    :root{
+      --accent:#5b2bd6;
+      --muted:#f3f3f6;
+      --card:#ffffff;
+      --text:#111;
+      --sidebar:#f7f7fb;
+      --border: #e0dff6;
+      --shadow: 0 6px 18px rgba(87,64,182,0.08);
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial;
+    }
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#fff,#fbfbfe);color:var(--text)}
+
+    /* Top bar */
+    .topbar{background:var(--accent);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px}
+    .topbar h1{font-size:20px;margin:0;flex:1}
+    .topbar .controls{display:flex;gap:8px;align-items:center}
+    .topbar button{background:transparent;border:1px solid rgba(255,255,255,0.18);color:#fff;padding:8px 12px;border-radius:6px;cursor:pointer}
+    .topbar input{padding:6px 8px;border-radius:6px;border:1px solid #ccc;display:none}
+
+    /* Layout */
+    .wrap{display:flex;height:calc(100vh - 58px);overflow:hidden;}
+    .sidebar{width:160px;background:var(--sidebar);border-right:1px solid var(--border);padding:12px;overflow:auto;}
+    .sidebar .cat{display:block;padding:8px 10px;margin-bottom:8px;border-radius:6px;background:transparent;border:1px solid transparent;cursor:pointer;transition:0.2s;text-align:left}
+    .sidebar .cat.active{background:linear-gradient(90deg,#fff,#f0ecff);box-shadow:var(--shadow);}
+    .sidebar .cat:hover{background:#ecebff;border:1px solid var(--accent);}
+
+    .main{flex:1;display:flex;flex-direction:column;overflow:auto}
+    .action-row{display:flex;gap:10px;padding:12px;border-bottom:1px dashed var(--border);align-items:center}
+    .action-row .btn{padding:10px 14px;border-radius:6px;background:#fff;border:1px solid var(--border);cursor:pointer}
+
+    .section-title{padding:8px 18px;color:var(--accent);font-weight:600;border-bottom:2px solid rgba(91,43,214,0.06)}
+
+    /* grid */
+    .grid{padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+    .card{background:var(--card);border-radius:10px;padding:12px;border:1px solid var(--border);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+    .thumb{height:110px;border-radius:8px;background:linear-gradient(180deg,#f2f2f6,#ecebf8);display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .thumb img{max-height:100%;max-width:100%;border-radius:8px}
+    .title{font-weight:700;font-size:16px}
+    .price-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .price{border:2px dotted #ccc;padding:6px 10px;border-radius:8px}
+
+    .qty{display:flex;align-items:center;gap:8px}
+    .qty button{width:34px;height:34px;border-radius:8px;border:1px dashed var(--border);background:#fff;cursor:pointer}
+    .qty input{width:48px;text-align:center;border-radius:6px;border:1px solid var(--border);padding:6px}
+
+    /* bottom bar */
+    .bottombar{position:sticky;bottom:0;background:linear-gradient(180deg,#fff,#faf9ff);padding:12px;border-top:1px solid var(--border);display:flex;align-items:center;gap:12px}
+    .pill{padding:10px 16px;border-radius:8px;background:#fff;border:1px solid var(--border);cursor:pointer}
+    .bottombar .right{margin-left:auto;display:flex;gap:8px}
+    .total{font-weight:700}
+
+    /* Bill page */
+    .bill-page{display:none;padding:20px;max-width:800px;margin:0 auto;width:100%}
+    .bill-page.active{display:block}
+    .bill-header{text-align:center;margin-bottom:20px;padding-bottom:15px;border-bottom:2px dashed var(--border)}
+    .bill-header h2{color:var(--accent);margin:0 0 5px}
+    .bill-header p{margin:5px 0;color:#666}
+    .bill-table{width:100%;border-collapse:collapse;margin:20px 0}
+    .bill-table th{text-align:left;padding:12px 8px;border-bottom:2px solid var(--border);color:var(--accent)}
+    .bill-table td{padding:10px 8px;border-bottom:1px solid var(--border)}
+    .bill-table .total-row{font-weight:700;background:var(--muted)}
+    .bill-table .total-row td{border-bottom:none}
+    .bill-totals{width:100%;max-width:300px;margin-left:auto;margin-top:20px}
+    .bill-totals .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--border)}
+    .bill-totals .total-row{font-weight:700;border-bottom:2px solid var(--accent);color:var(--accent)}
+    .bill-actions{display:flex;justify-content:center;gap:15px;margin-top:30px}
+    .bill-actions button{padding:12px 24px;border-radius:8px;cursor:pointer;font-weight:600}
+    .bill-actions .print{background:var(--accent);color:white;border:none}
+    .bill-actions .back{background:var(--muted);color:var(--text);border:1px solid var(--border)}
+
+    /* Page transitions */
+    .menu-page{display:flex;flex-direction:column;height:100%}
+    .menu-page.hidden{display:none}
+
+    @media (max-width:700px){
+      .sidebar{display:none}
+      .thumb{height:90px}
+      .bill-table{font-size:14px}
+      .bill-totals{max-width:100%}
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h1>Select Items</h1>
+    <div class="controls">
+      <input type="text" id="searchBox" placeholder="Search...">
+      <button id="searchBtn" title="Search">🔍</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <aside class="sidebar" id="sidebar">
+      <button class="cat active" data-cat="all">All Items (0)</button>
+      <button class="cat" data-cat="Burger">Burger (0)</button>
+      <button class="cat" data-cat="Pizza">Pizza (0)</button>
+      <button class="cat" data-cat="Cake">Cake (0)</button>
+      <button class="cat" data-cat="drink">Cold Drink (0)</button>
+      <button class="cat" data-cat="Candle">Candle (0)</button>
+      <button class="cat" data-cat="Chocolate">Chocolate(0)</button>
+      <button class="cat" data-cat="Coffee">Coffee Tea(0)</button>
+      <button class="cat" data-cat="Dhosa">Dhosa(0)</button>
+      <button class="cat" data-cat="Gravy">Gravy (0)</button>
+      <button class="cat" data-cat="Nasta">Nasta (0)</button>
+      <button class="cat" data-cat="Noodles">Noodles(0)</button>
+      <button class="cat" data-cat="Pani">Pani (0)</button>
+      <button class="cat" data-cat="Paratha">Paratha (0)</button>
+      <button class="cat" data-cat="Rice">Rice(0)</button>
+      <button class="cat" data-cat="Roti">Roti (0)</button>
+      <button class="cat" data-cat="Soup">Soup (0)</button>
+      <button class="cat" data-cat="Sweet">Sweet(0)</button>
+      <button class="cat" data-cat="Starter">Starter(0)</button>
+    </aside>
+
+    <main class="main">
+      <div class="menu-page" id="menuPage">
+        <div class="action-row">
+          <button class="btn" id="addItem">+ Item</button>
+          <button class="btn" id="hold">HOLD</button>
+          <button class="btn" id="parcel">Parcel</button>
+          <div style="flex:1"></div>
+          <div style="font-size:12px;color:#666">FAST v38.15 | 9305664764 | 2198</div>
+        </div>
+
+        <div class="section-title" id="categoryHeading">ALL ITEMS</div>
+        <div class="grid" id="itemsGrid"></div>
+
+        <div class="bottombar">
+          <div class="pill">Total: ₹<span id="total">0.00</span></div>
+          <label style="display:flex;align-items:center;gap:6px">
+            <input type="checkbox" id="received"> Received: <span id="receivedVal">0.0</span>
+          </label>
+          <div class="right">
+            <button class="pill">DETAILS</button>
+            <button class="pill">KOT</button>
+            <button class="pill" id="nextBtn">NEXT (₹0.0)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bill Page -->
+      <div class="bill-page" id="billPage">
+        <div class="bill-header">
+          <h2>RESTAURANT NAME</h2>
+          <p>123 Main Street, City, State</p>
+          <p>Phone: 9305664764 | GSTIN: 29ABCDE1234F1Z5</p>
+          <p>Invoice #: 2198 | Date: <span id="billDate"></span></p>
+        </div>
+
+        <table class="bill-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Price</th>
+              <th>Qty</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody id="billTable">
+            <!-- Bill items will be populated here -->
+          </tbody>
+        </table>
+
+        <div class="bill-totals">
+          <div class="row">
+            <span>Subtotal:</span>
+            <span>₹<span id="subtotal">0.00</span></span>
+          </div>
+          <div class="row">
+            <span>Tax (5%):</span>
+            <span>₹<span id="tax">0.00</span></span>
+          </div>
+          <div class="row total-row">
+            <span>Total:</span>
+            <span>₹<span id="billTotal">0.00</span></span>
+          </div>
+        </div>
+
+        <div class="bill-actions">
+          <button class="print" id="printBill">PRINT BILL</button>
+          <button class="back" id="backToMenu">BACK TO MENU</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // sample items
+    const items = [
+      {id:1,cat:'Pizza',title:'Golden Corn Pizza',price:80,img:'https://via.placeholder.com/150x100?text=Cheese+Burger'},
+      {id:2,cat:'Pizza',title:'Mushroom Pizza',price:50,img:'https://via.placeholder.com/150x100?text=Veg+Burger'},
+      {id:3,cat:'Pizza',title:'vegetable Pizza',price:150,img:'https://via.placeholder.com/150x100?text=Margherita'},
+      {id:4,cat:'Pizza',title:'Paneer Pizza',price:200,img:'https://via.placeholder.com/150x100?text=Paneer+Pizza'},
+      {id:5,cat:'Pizza',title:'Onion Pizza',price:300,img:'https://via.placeholder.com/150x100?text=Black+Forest'},
+      {id:6,cat:'Drink',title:'Coca Cola',price:40,img:'https://via.placeholder.com/150x100?text=Coke'},
+      {id:7,cat:'Pizza',title:'Margherita Pizza',price:150,img:'https://via.placeholder.com/150x100?text=Margherita'},
+      {id:8,cat:'Pizza',title:'Capsicum Pizza',price:200,img:'https://via.placeholder.com/150x100?text=Paneer+Pizza'},
+      {id:9,cat:'Cake',title:'Paneer with Goldn Corn Pizza',price:300,img:'https://via.placeholder.com/150x100?text=Black+Forest'},
+      {id:10,cat:'Paneer',title:'Paneer Masahala',price:130,img:'https://via.placeholder.com/150x100?text=Coke'},
+      {id:11,cat:'Sweet',title:'Gulab jamun',price:20,img:'https://via.placeholder.com/150x100?text=Paneer+Pizza'},
+      {id:12,cat:'Cake',title:'Red Velvet Cake',price:300,img:'https://via.placeholder.com/150x100?text=Black+Forest'},
+      {id:13,cat:'Cake',title:'Black Current cake',price:260,img:'https://via.placeholder.com/150x100?text=Coke'},
+      {id:14,cat:'Cake',title:'Black forest Cake',price:200,img:'https://via.placeholder.com/150x100?text=Margherita'},
+      {id:15,cat:'Cake',title:'Fruit Cake',price:350,img:'https://via.placeholder.com/150x100?text=Paneer+Pizza'},
+      {id:16,cat:'Cake',title:'Truffle Cake',price:300,img:'https://via.placeholder.com/150x100?text=Black+Forest'},
+      {id:17,cat:'Cake',title:'Butter Scotch Cake',price:250,img:'https://via.placeholder.com/150x100?text=Coke'},
+      {id:18,cat:'Drink',title:'Hot Tea',price:1,img:'https://via.placeholder.com/150x100?text=Coke'},
+      {id:19,cat:'Drink',title:'Black Tea',price:11,img:'https://via.placeholder.com/150x100?text=Coke'},
+      {id:20,cat:'Drink',title:'Coffee',price:1,img:'https://via.placeholder.com/150x100?text=Coke'},
+      {id:21,cat:'Drink',title:'Cold Coffee',price:1,img:'https://via.placeholder.com/150x100?text=Coke'},
+      {id:22,cat:'Drink',title:'Sprite',price:1,img:'https://via.placeholder.com/150x100?text=Coke'},
+      {id:23,cat:'Drink',title:'Maza',price:1,img:'https://via.placeholder.com/150x100?text=Coke'},
+      {id:24,cat:'Drink',title:'Ice Cream Cube',price:1,img:'https://via.placeholder.com/150x100?text=Coke'},
+      {id:25,cat:'Burger',title:'Veg Burger',price:40,img:'veg burger.jpg', },
+      {id:26,cat:'Burger',title:'Paneer Burger',price:60,img:'paneer burger.jpg'},
+      {id:27,cat:'Burger',title:'Cheese Burger',price:80,img:'cheese burger.webp'},
+      
+      
+
+
+
+
+
+
+
+
+    ];
+
+    const grid = document.getElementById('itemsGrid');
+    const totalEl = document.getElementById('total');
+    const nextBtn = document.getElementById('nextBtn');
+    const categoryHeading = document.getElementById('categoryHeading');
+    const menuPage = document.getElementById('menuPage');
+    const billPage = document.getElementById('billPage');
+    const billTable = document.getElementById('billTable');
+    const billDate = document.getElementById('billDate');
+    const subtotalEl = document.getElementById('subtotal');
+    const taxEl = document.getElementById('tax');
+    const billTotalEl = document.getElementById('billTotal');
+
+    // Set current date for bill
+    const now = new Date();
+    billDate.textContent = now.toLocaleDateString();
+
+    function createCard(item){
+      const card = document.createElement('div');
+      card.className='card';
+      card.dataset.cat=item.cat;
+
+      card.innerHTML = `
+        <div class="thumb"><img src="${item.img}" alt="${item.title}"></div>
+        <div class="title">${item.title}</div>
+        <div class="price-row">
+          <div class="price">₹<span class="priceVal">${item.price}</span></div>
+          <div class="qty">
+            <button class="dec">-</button>
+            <input type="number" min="0" value="0" class="qtyInput" data-id="${item.id}">
+            <button class="inc">+</button>
+          </div>
+        </div>
+      `;
+
+      const inc = card.querySelector('.inc');
+      const dec = card.querySelector('.dec');
+      const input = card.querySelector('.qtyInput');
+
+      inc.addEventListener('click',()=>{ input.value = Number(input.value)+1; updateTotals(); });
+      dec.addEventListener('click',()=>{ input.value = Math.max(0, Number(input.value)-1); updateTotals(); });
+      input.addEventListener('input',()=>{ if(input.value==='' || Number(input.value)<0) input.value=0; updateTotals(); });
+
+      return card;
+    }
+
+    function renderGrid(list){
+      grid.innerHTML='';
+      list.forEach(i=>grid.appendChild(createCard(i)));
+    }
+    renderGrid(items);
+
+    function updateCategoryCounts(){
+      const counts = {};
+      document.querySelectorAll('.sidebar .cat').forEach(btn=>{
+        counts[btn.dataset.cat] = 0;
+      });
+
+      const cards = document.querySelectorAll('.card');
+      cards.forEach(c=>{
+        const qty = Number(c.querySelector('.qtyInput').value || 0);
+        const cat = c.dataset.cat;
+        if(qty>0){
+          counts[cat] = (counts[cat]||0) + qty;
+          counts['all'] = (counts['all']||0) + qty;
+        }
+      });
+
+      document.querySelectorAll('.sidebar .cat').forEach(btn=>{
+        const cat = btn.dataset.cat;
+        let text = btn.textContent.replace(/\(\d+\)/,'').trim();
+        btn.textContent = `${text} (${counts[cat]||0})`;
+      });
+    }
+
+    function updateTotals(){
+      let total=0;
+      document.querySelectorAll('.card').forEach(c=>{
+        const qty = Number(c.querySelector('.qtyInput').value||0);
+        const price = Number(c.querySelector('.priceVal').textContent);
+        total += qty*price;
+      });
+      totalEl.textContent = total.toFixed(2);
+      nextBtn.textContent = `NEXT (₹${total.toFixed(2)})`;
+      document.getElementById('receivedVal').textContent = document.getElementById('received').checked ? total.toFixed(2) : '0.0';
+      updateCategoryCounts();
+    }
+
+    // category filter
+    document.querySelectorAll('.sidebar .cat').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        document.querySelectorAll('.sidebar .cat').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        const cat = btn.dataset.cat;
+        if(cat==='all'){ renderGrid(items); categoryHeading.textContent="ALL ITEMS"; }
+        else{ renderGrid(items.filter(i=>i.cat===cat)); categoryHeading.textContent=cat.toUpperCase(); }
+        setTimeout(updateTotals,100);
+      });
+    });
+
+    // search
+    const searchBtn=document.getElementById('searchBtn');
+    const searchBox=document.getElementById('searchBox');
+    searchBtn.addEventListener('click',()=>{ searchBox.style.display = searchBox.style.display==='none'?'block':'none'; searchBox.focus(); });
+    searchBox.addEventListener('input',()=>{
+      const q=searchBox.value.toLowerCase();
+      renderGrid(items.filter(i=>i.title.toLowerCase().includes(q)));
+      updateTotals();
+    });
+
+    // add item demo
+    document.getElementById('addItem').addEventListener('click',()=>{
+      const title=prompt('Item title'); const price=Number(prompt('Price')); const img=prompt('Image URL');
+      if(title && !isNaN(price)){ items.push({id:items.length+1,cat:'other',title,price,img:img||'https://via.placeholder.com/150x100?text=Item'}); renderGrid(items); updateTotals(); }
+    });
+
+    document.getElementById('hold').addEventListener('click',()=>alert('Order hold (demo)'));
+    document.getElementById('parcel').addEventListener('click',()=>alert('Parcel mode (demo)'));
+    document.getElementById('received').addEventListener('change',updateTotals);
+
+    // Bill page functionality
+    document.getElementById('nextBtn').addEventListener('click',()=>{
+      // Generate bill items
+      billTable.innerHTML='';
+      let subtotal=0;
+      let hasItems = false;
+      
+      document.querySelectorAll('.qtyInput').forEach(input=>{
+        const qty=Number(input.value);
+        if(qty>0){
+          hasItems = true;
+          const id=Number(input.dataset.id);
+          const item=items.find(i=>i.id===id);
+          const total=item.price*qty;
+          subtotal+=total;
+          billTable.innerHTML+=`<tr>
+            <td>${item.title}</td><td>₹${item.price}</td><td>${qty}</td><td>₹${total}</td>
+          </tr>`;
+        }
+      });
+      
+      if (!hasItems) {
+        alert("Please add items to the order before proceeding.");
+        return;
+      }
+      
+      const tax=subtotal*0.05;
+      const total=subtotal+tax;
+      
+      subtotalEl.textContent=subtotal.toFixed(2);
+      taxEl.textContent=tax.toFixed(2);
+      billTotalEl.textContent=total.toFixed(2);
+      
+      // Switch to bill page
+      menuPage.classList.add('hidden');
+      billPage.classList.add('active');
+    });
+
+    document.getElementById('backToMenu').addEventListener('click',()=>{
+      menuPage.classList.remove('hidden');
+      billPage.classList.remove('active');
+    });
+
+    document.getElementById('printBill').addEventListener('click',()=>{
+      window.print();
+      // In a real implementation, this would open the print dialog
+      // window.print();
+    });
+
+    updateTotals();
+  </script>
+</body>
+</html>
